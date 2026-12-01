@@ -14,8 +14,8 @@
     return;
   }
 
-  console.success( `[LASTFMPRO sort-play.js ready]` );
-  const SORT_PLAY_VERSION = "6.15.0";
+    console.success( `[LASTFMPRO sort-play.js ready BUT NEEDS NEW API KEYS]` );
+    const SORT_PLAY_VERSION = "6.15.1";
 
   const SCHEDULER_INTERVAL_MINUTES = 10;
   const RANDOM_GENRE_HISTORY_SIZE = 200;

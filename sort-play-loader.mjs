@@ -2,8 +2,11 @@
     if (globalThis.__SORT_PLAY_LOADER_ACTIVE__) return;
     globalThis.__SORT_PLAY_LOADER_ACTIVE__ = true;
 
-    const RAW_URL = "https://raw.githubusercontent.com/hoeci/sort-play/main/sort-play.js";
-    const RAW_URL_LFM = "https://raw.githubusercontent.com/machinemessiah/sort-play/lastfmpro/sort-play.js"; ///"https://raw.githubusercontent.com/machinemessiah/sort-play/refs/heads/lastfmpro/sort-play.js";
+    const RAW_URL_MAIN = "https://raw.githubusercontent.com/hoeci/sort-play/main/sort-play.js";
+    const RAW_URL = "https://raw.githubusercontent.com/machinemessiah/sort-play/lastfmpro/sort-play.js"; ///"https://raw.githubusercontent.com/machinemessiah/sort-play/refs/heads/lastfmpro/sort-play.js";
+    // @what - run the sibling sort-play.js Spicetify copies beside this loader
+    // @why - the remote version check keeps the IndexedDB blob when SORT_PLAY_VERSION is unchanged
+    const USE_LOCAL = true;
     const DB_NAME = "SortPlayLoaderCache";
     const STORE = "cache";
     const CACHE_KEY = "main";
@@ -17,7 +20,8 @@
 
     const parseVersion = (text) => (typeof text === "string" ? text.match(VERSION_RE)?.[1] ?? null : null);
     const isValidScript = (text) => typeof text === "string" && text.length >= MIN_BYTES && !/^\s*</.test(text) && Boolean(parseVersion(text));
-    const isValidCache = (rec) => Boolean(rec?.version && rec.blob instanceof Blob && rec.blob.size >= MIN_BYTES);
+    // @why - a matching version from another RAW_URL must not reuse this blob
+    const isValidCache = ( rec ) => Boolean( rec?.version && rec.sourceUrl === RAW_URL && rec.blob instanceof Blob && rec.blob.size >= MIN_BYTES );
     const toBlob = (text) => new Blob(
         [text.includes("//# sourceURL=") ? text : `${text}\n//# sourceURL=sort-play.js`],
         { type: "application/javascript" }
@@ -66,7 +70,7 @@
     };
 
     const readCache = () => idbOp("readonly", (s) => s.get(CACHE_KEY));
-    const writeCache = (rec) => idbOp("readwrite", (s) => s.put({ version: rec.version, blob: rec.blob, ts: Date.now() }, CACHE_KEY));
+    const writeCache = ( rec ) => idbOp( "readwrite", ( s ) => s.put( { version: rec.version, sourceUrl: RAW_URL, blob: rec.blob, ts: Date.now() }, CACHE_KEY ) );
     const clearCache = () => idbOp("readwrite", (s) => s.delete(CACHE_KEY));
 
     const fetchWithTimeout = async (url, options, timeoutMs) => {
@@ -99,7 +103,7 @@
     const checkRemote = async () => {
         const bucket = isReloadNav() ? Date.now() : Math.floor(Date.now() / 60_000);
         const res = await fetchWithTimeout(
-            `${RAW_URL_LFM}?t=${bucket}`,
+            `${RAW_URL}?t=${bucket}`,
             { headers: { Range: `bytes=0-${RANGE_BYTES}` }, cache: "no-store" },
             CHECK_TIMEOUT
         );
@@ -112,8 +116,8 @@
 
     const fetchFullScript = async (versionHint) => {
         const url = versionHint
-            ? `${RAW_URL_LFM}?v=${encodeURIComponent( versionHint )}`
-            : `${RAW_URL_LFM}?t=${Date.now()}`;
+            ? `${RAW_URL}?v=${encodeURIComponent( versionHint )}`
+            : `${RAW_URL}?t=${Date.now()}`;
         const res = await fetchWithTimeout(url, { cache: "no-store" }, FETCH_TIMEOUT);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const text = await res.text();
@@ -143,7 +147,26 @@
         }
     };
 
+    const loadLocal = async () => {
+        const localUrl = new URL( "./sort-play.js", import.meta.url ).href;
+        const res = await fetchWithTimeout( localUrl, { cache: "no-store" }, FETCH_TIMEOUT );
+        if ( !res.ok ) throw new Error( `Local HTTP ${res.status}` );
+        const text = await res.text();
+        if ( !isValidScript( text ) ) throw new Error( "Invalid local payload" );
+        await executeBlob( toBlob( text ) );
+        console.info( "[Sort-Play Loader] Loaded local sort-play.js" );
+        return true;
+    };
+
     const boot = async () => {
+        if ( USE_LOCAL ) {
+            try {
+                return await loadLocal();
+            } catch ( err ) {
+                console.warn( "[Sort-Play Loader] Local load failed, fetching branch:", err );
+            }
+        }
+
         const cached = await readCache();
         if (!isValidCache(cached)) {
             if (cached) await clearCache();
@@ -171,7 +194,7 @@
         clearCache,
         getCacheInfo: async () => {
             const rec = await readCache();
-            return isValidCache(rec) ? { version: rec.version, bytes: rec.blob.size, ts: rec.ts ?? null } : null;
+            return isValidCache( rec ) ? { version: rec.version, sourceUrl: rec.sourceUrl, bytes: rec.blob.size, ts: rec.ts ?? null } : null;
         }
     };
 
