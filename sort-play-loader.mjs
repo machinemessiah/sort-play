@@ -3,7 +3,7 @@
     globalThis.__SORT_PLAY_LOADER_ACTIVE__ = true;
 
     const RAW_URL = "https://raw.githubusercontent.com/hoeci/sort-play/main/sort-play.js";
-    const RAW_URL_LFM = "https://raw.githubusercontent.com/machinemessiah/sort-play/lastfmpro/sort-play.js"; ///"https://raw.githubusercontent.com/machinemessiah/sort-play/refs/heads/lastfmpro/sort-play.js"
+    const RAW_URL_LFM = "https://raw.githubusercontent.com/machinemessiah/sort-play/lastfmpro/sort-play.js"; ///"https://raw.githubusercontent.com/machinemessiah/sort-play/refs/heads/lastfmpro/sort-play.js";
     const DB_NAME = "SortPlayLoaderCache";
     const STORE = "cache";
     const CACHE_KEY = "main";
