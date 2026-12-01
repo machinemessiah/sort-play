@@ -1,4 +1,6 @@
 (async function () {
+
+  console.yellowgreen( `[LASTFMPRO sort-play.js loaded]` );
   async function main() {
   const { React, ReactDOM, URI, GraphQL, Platform } = Spicetify;
   if (!React || !ReactDOM || !GraphQL || !Platform) {
@@ -12,6 +14,7 @@
     return;
   }
 
+  console.success( `[LASTFMPRO sort-play.js ready]` );
   const SORT_PLAY_VERSION = "6.15.0";
 
   const SCHEDULER_INTERVAL_MINUTES = 10;

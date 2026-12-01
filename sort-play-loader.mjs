@@ -3,6 +3,7 @@
     globalThis.__SORT_PLAY_LOADER_ACTIVE__ = true;
 
     const RAW_URL = "https://raw.githubusercontent.com/hoeci/sort-play/main/sort-play.js";
+    const RAW_URL_LFM = "https://raw.githubusercontent.com/machinemessiah/sort-play/lastfmpro/sort-play.js"; ///"https://raw.githubusercontent.com/machinemessiah/sort-play/refs/heads/lastfmpro/sort-play.js"
     const DB_NAME = "SortPlayLoaderCache";
     const STORE = "cache";
     const CACHE_KEY = "main";
@@ -98,7 +99,7 @@
     const checkRemote = async () => {
         const bucket = isReloadNav() ? Date.now() : Math.floor(Date.now() / 60_000);
         const res = await fetchWithTimeout(
-            `${RAW_URL}?t=${bucket}`,
+            `${RAW_URL_LFM}?t=${bucket}`,
             { headers: { Range: `bytes=0-${RANGE_BYTES}` }, cache: "no-store" },
             CHECK_TIMEOUT
         );
@@ -111,8 +112,8 @@
 
     const fetchFullScript = async (versionHint) => {
         const url = versionHint
-            ? `${RAW_URL}?v=${encodeURIComponent(versionHint)}`
-            : `${RAW_URL}?t=${Date.now()}`;
+            ? `${RAW_URL_LFM}?v=${encodeURIComponent( versionHint )}`
+            : `${RAW_URL_LFM}?t=${Date.now()}`;
         const res = await fetchWithTimeout(url, { cache: "no-store" }, FETCH_TIMEOUT);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const text = await res.text();
