@@ -15,7 +15,7 @@
   }
 
     console.success( `[LASTFMPRO sort-play.js ready BUT NEEDS NEW API KEYS]` );
-    const SORT_PLAY_VERSION = "6.15.1";
+    const SORT_PLAY_VERSION = "6.15.2";
 
   const SCHEDULER_INTERVAL_MINUTES = 10;
   const RANDOM_GENRE_HISTORY_SIZE = 200;
@@ -7047,6 +7047,11 @@
       const isSticky = type === 'sticky';
       if (isSticky && arguments.length < 3) duration = 0;
 
+    // @when - 12-02-2026
+    // @what - duration override
+    // @why - because having ANY NUMBER of "click to close" toast notifications is annoying AF
+    duration = 4000;
+
       if (notificationHistoryCache.length > 0 && notificationHistoryCache[0].text === text && notificationHistoryCache[0].type === type) {
           notificationHistoryCache[0].timestamp = Date.now();
           notificationHistoryCache[0].count = (notificationHistoryCache[0].count || 1) + 1;
@@ -7158,9 +7163,14 @@
 
   const REMOTE_KEY_VERSION = "2";
 
-  let L_F_M_Key_Pool = [];
+    // @values - [spot-sort-plus, spotify-library, sp0, sp1]
+    let L_F_M_Key_Pool = ["7dba488ca3eb14e26f7dad3101aff574", "ee9a8ffc0b4a2c35608affbcb39872c1", "591f046eb172a7d0b87f12594a89eaae", "c10120f3269fd67246a2d27b9e458ee1"];
 
   async function fetchLastFmKeys() {
+    // @when - 12-02-2026
+    // @what - switched over to using my own API keys
+    // @why - because last.fm requests need a Pro account like mine now
+    if ( L_F_M_Key_Pool.length > 0 ) return;
     try {
       const cachedVersion = localStorage.getItem("sort-play-lfm-key-version");
       if (cachedVersion === REMOTE_KEY_VERSION) {

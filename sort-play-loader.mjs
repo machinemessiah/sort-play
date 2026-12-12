@@ -15,7 +15,7 @@
     const RANGE_BYTES = 4096;
     const IDB_TIMEOUT = 1500;
     const CHECK_TIMEOUT = 3000;
-    const FETCH_TIMEOUT = 15_000;
+    const FETCH_TIMEOUT = 15_000;//test
     const RETRY_DELAYS = [2000, 5000, 10_000];
 
     const parseVersion = (text) => (typeof text === "string" ? text.match(VERSION_RE)?.[1] ?? null : null);
@@ -154,7 +154,7 @@
         const text = await res.text();
         if ( !isValidScript( text ) ) throw new Error( "Invalid local payload" );
         await executeBlob( toBlob( text ) );
-        console.info( "[Sort-Play Loader] Loaded local sort-play.js" );
+        console.blue( "[Sort-Play Loader] Loaded local sort-play.js" );
         return true;
     };
 
